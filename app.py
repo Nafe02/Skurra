@@ -35,7 +35,7 @@ HOME = Path.home()
 PORT = 8765
 
 # Bump this every time you ship a new build. Numbers only, dots between.
-VERSION = "1.22.27"
+VERSION = "1.23.0"
 
 # Where Skurra looks for news of a newer version: a small JSON file like
 #   {"version": "1.1.0", "url": "https://.../Skurra.dmg", "notes": "What changed"}
@@ -283,6 +283,59 @@ def save_perms(state):
         PERMS_FILE.write_text(json.dumps(state, indent=1))
     except OSError:
         pass
+
+
+# ---------------------------------------------------------------- reminders
+
+# Rufai's point from testing: people do not forget because the app is hard,
+# they forget because nothing asks them. So Skurra can check on its own and
+# say something -- but only after someone has said yes to that.
+SETTINGS_FILE = DATA / "settings.json"
+REMIND_GB = 5.0          # say nothing until there is this much worth clearing
+REMIND_GAP = 30 * 86400  # and never more than once a month
+
+
+def load_settings():
+    try:
+        got = json.loads(SETTINGS_FILE.read_text())
+        return {"remind": bool(got.get("remind")),
+                "asked": bool(got.get("asked")),
+                "threshold_gb": float(got.get("threshold_gb") or REMIND_GB),
+                "last_notified": float(got.get("last_notified") or 0)}
+    except Exception:
+        return {"remind": False, "asked": False,
+                "threshold_gb": REMIND_GB, "last_notified": 0}
+
+
+def save_settings(state):
+    try:
+        SETTINGS_FILE.write_text(json.dumps(state, indent=1))
+    except OSError:
+        pass
+
+
+def notify(title, body):
+    """A notification, using what each system already has. No new packages."""
+    try:
+        if WINDOWS:
+            ps = (
+                "[void][System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms');"
+                "$n = New-Object System.Windows.Forms.NotifyIcon;"
+                "$n.Icon = [System.Drawing.SystemIcons]::Information;"
+                f"$n.BalloonTipTitle = {ps_quote(title)};"
+                f"$n.BalloonTipText = {ps_quote(body)};"
+                "$n.Visible = $true; $n.ShowBalloonTip(12000);"
+                "Start-Sleep -Seconds 13; $n.Dispose()"
+            )
+            subprocess.run(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+                           capture_output=True, timeout=30)
+        else:
+            script = (f'display notification {mac_quote(body)} '
+                      f'with title {mac_quote(title)}')
+            subprocess.run(["osascript", "-e", script], capture_output=True, timeout=20)
+        return True
+    except (OSError, subprocess.SubprocessError):
+        return False        # a reminder that cannot be shown is not an error
 
 
 GUARDED_FILE = DATA / "guarded.json"
@@ -2230,6 +2283,11 @@ def sh_quote(text):
     return "'" + str(text).replace("'", "'\\''") + "'"
 
 
+def mac_quote(text):
+    """An AppleScript double-quoted string. Backslash first, or it undoes itself."""
+    return '"' + str(text).replace("\\", "\\\\").replace('"', '\\"') + '"' 
+
+
 def packaged():
     """True when this is the built app, not app.py run from the source."""
     return getattr(sys, "frozen", False)
@@ -2787,6 +2845,10 @@ class Handler(SimpleHTTPRequestHandler):
             self.reply(scan_status())
         elif self.path == "/api/result":
             self.reply(scan_result())
+        elif self.path == "/api/remind":
+            st = load_settings()
+            self.reply({"on": st["remind"] and scheduled(), "asked": st["asked"],
+                        "threshold_gb": st["threshold_gb"], "mac": not WINDOWS})
         elif self.path == "/api/job":
             self.reply(job_status())
         elif self.path == "/api/jobresult":
@@ -2865,6 +2927,22 @@ class Handler(SimpleHTTPRequestHandler):
                 self.reply({"ok": False})
                 return
             self.reply(ask_permission(want))
+            return
+
+        if self.path == "/api/remind":
+            want = bool(body.get("on")) if isinstance(body, dict) else False
+            st = load_settings()
+            st["asked"] = True
+            if want:
+                ok, why = schedule_on()
+                st["remind"] = ok
+                save_settings(st)
+                self.reply({"on": ok and scheduled(), "why": why})
+            else:
+                schedule_off()
+                st["remind"] = False
+                save_settings(st)
+                self.reply({"on": False, "why": ""})
             return
 
         if self.path == "/api/permissions-done":
@@ -2947,6 +3025,141 @@ def stop_older_skurra():
         os.kill(pid, signal.SIGTERM)
         print("Stopped the Skurra that was already running in another tab.")
         time.sleep(0.6)
+
+
+AGENT_ID = "com.skurra.check"
+AGENT_FILE = HOME / "Library/LaunchAgents" / f"{AGENT_ID}.plist"
+TASK_NAME = "Skurra cache check"
+
+
+def check_command():
+    """How to run the quick check, packaged or from source."""
+    if packaged():
+        return [str(Path(sys.executable))] + (["--check"])
+    return [sys.executable, str(Path(__file__).resolve()), "--check"]
+
+
+def schedule_on():
+    """Ask the system to run the check once a week. Returns (ok, why)."""
+    cmd = check_command()
+    try:
+        if WINDOWS:
+            # schtasks wants one string; quote each part that may hold spaces.
+            line = " ".join(f'"{c}"' if " " in c else c for c in cmd)
+            r = subprocess.run(["schtasks", "/create", "/f", "/tn", TASK_NAME,
+                                "/sc", "weekly", "/st", "11:00", "/tr", line],
+                               capture_output=True, text=True, timeout=30)
+            if r.returncode != 0:
+                return False, (r.stderr or r.stdout or "").strip()[:200]
+            return True, ""
+        AGENT_FILE.parent.mkdir(parents=True, exist_ok=True)
+        args = "".join(f"    <string>{c}</string>\n" for c in cmd)
+        AGENT_FILE.write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+            '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+            '<plist version="1.0"><dict>\n'
+            f'  <key>Label</key><string>{AGENT_ID}</string>\n'
+            f'  <key>ProgramArguments</key><array>\n{args}  </array>\n'
+            '  <key>StartInterval</key><integer>604800</integer>\n'
+            '  <key>RunAtLoad</key><false/>\n'
+            '</dict></plist>\n')
+        subprocess.run(["launchctl", "unload", str(AGENT_FILE)],
+                       capture_output=True, timeout=20)
+        r = subprocess.run(["launchctl", "load", str(AGENT_FILE)],
+                           capture_output=True, text=True, timeout=20)
+        if r.returncode != 0:
+            return False, (r.stderr or "").strip()[:200]
+        return True, ""
+    except (OSError, subprocess.SubprocessError) as e:
+        return False, str(e)[:200]
+
+
+def schedule_off():
+    """Take the schedule back off. Missing is success, not failure."""
+    try:
+        if WINDOWS:
+            subprocess.run(["schtasks", "/delete", "/f", "/tn", TASK_NAME],
+                           capture_output=True, timeout=30)
+            return True
+        subprocess.run(["launchctl", "unload", str(AGENT_FILE)],
+                       capture_output=True, timeout=20)
+        if AGENT_FILE.exists():
+            AGENT_FILE.unlink()
+        return True
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def scheduled():
+    """Is the check actually installed right now?"""
+    try:
+        if WINDOWS:
+            r = subprocess.run(["schtasks", "/query", "/tn", TASK_NAME],
+                               capture_output=True, timeout=20)
+            return r.returncode == 0
+        return AGENT_FILE.exists()
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def clearable_bytes(seconds=40):
+    """Roughly how much the one-press clean would take right now.
+
+    Caches and logs only, which is what Clean up takes, and the quick half of
+    a scan. Used by the background check, so it has to be cheap.
+    """
+    total, ends = 0, time.time() + seconds
+    spots = []
+    for folder in [CACHES_DIR] + list(LOG_DIRS):
+        if not folder.exists():
+            continue
+        try:
+            spots.extend(folder.iterdir())
+        except OSError:
+            pass
+    seen = set()
+    for item in spots:
+        if time.time() > ends:
+            break
+        key = str(item).lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        low = item.name.lower()
+        if low.startswith("com.apple.") or low in SKIP or is_ours(item):
+            continue
+        got = without_hanging(lambda: measure(item, deadline=time.time() + 6), 8)
+        if got:
+            total += got[0]
+    return total
+
+
+def remind_check():
+    """The background errand: look, and speak only if it is worth it."""
+    state = load_settings()
+    if not state["remind"]:
+        return 0
+    if time.time() - state["last_notified"] < REMIND_GAP:
+        return 0                      # said something recently: stay quiet
+    gb = clearable_bytes() / 1024 / 1024 / 1024
+    if gb < state["threshold_gb"]:
+        return 0
+    notify("Skurra", f"About {gb:.1f} GB of cache has built up. "
+                     f"Open Skurra and press Clean up.")
+    state["last_notified"] = time.time()
+    save_settings(state)
+    return gb
+
+
+# Run the errand and leave: no window, no port, so the running app neither
+# kills this nor is killed by it.
+if "--check" in sys.argv:
+    try:
+        remind_check()
+    except Exception:
+        pass
+    raise SystemExit(0)
 
 
 stop_older_skurra()

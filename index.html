@@ -107,6 +107,12 @@ h2 { font-size: 17px; font-weight: 600; margin: calc(var(--step) * 1.4) 0 2px; }
   font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase;
   color: #3ee6a2; border: 1px solid #1f8f5c; border-radius: 999px; padding: 6px 12px;
 }
+.welcomego { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+button.welcomealt {
+  background: none; border: 0; color: var(--dim); font-weight: 500; font-size: 13px;
+  text-decoration: underline; padding: 2px 6px;
+}
+button.welcomealt:hover { color: var(--ink); }
 button.scanbig {
   margin-top: 12px; background: #3ee6a2; color: #04150e; border: 0; border-radius: 999px;
   padding: 12px 48px; font-size: 16px; font-weight: 750; letter-spacing: -0.02em;
@@ -122,10 +128,58 @@ button.scanbig:hover { border-color: transparent; filter: brightness(1.06); }
   background: radial-gradient(circle, rgba(62, 230, 162, .12), transparent 70%);
 }
 .brush { transform-box: fill-box; transform-origin: 50% 78%; animation: sweep 1.45s ease-in-out infinite; }
+/* The sweep now has somewhere to put things. Dust travels right into the pan,
+   the heap shrinks while it happens, and when the job actually lands the pan
+   tips and empties. Nothing loops once it is finished. */
 .ash { animation: ash 1.5s ease-in infinite; }
 .ash.d2 { animation-delay: .28s; }
 .ash.d3 { animation-delay: .55s; }
 .ash.d4 { animation-delay: .82s; }
+
+.pile { transform-box: fill-box; transform-origin: 50% 100%; animation: pileshrink 5.8s ease-in-out infinite; }
+.mote { transform-box: fill-box; transform-origin: 50% 50%; animation: tothepan 1.45s cubic-bezier(.3,.1,.5,1) infinite; opacity: 0; }
+.mote.m2 { animation-delay: .18s; animation-duration: 1.6s; }
+.mote.m3 { animation-delay: .36s; animation-duration: 1.38s; }
+.mote.m4 { animation-delay: .54s; animation-duration: 1.72s; }
+.mote.m5 { animation-delay: .72s; animation-duration: 1.5s; }
+.pan { transform-box: fill-box; transform-origin: 92% 100%; }
+.pandust { transform-box: fill-box; transform-origin: 50% 100%; animation: panfill 5.8s ease-in-out infinite; }
+
+@keyframes pileshrink {
+  0%   { transform: scale(1, 1); opacity: 1; }
+  85%  { transform: scale(.18, .3); opacity: .55; }
+  100% { transform: scale(1, 1); opacity: 1; }
+}
+@keyframes tothepan {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0; }
+  12%  { opacity: 1; }
+  55%  { transform: translate(108px, -20px) scale(.92); opacity: 1; }
+  88%  { transform: translate(186px, 0) scale(.72); opacity: .9; }
+  100% { transform: translate(202px, 6px) scale(.4); opacity: 0; }
+}
+@keyframes panfill {
+  0%   { transform: scaleY(.15); opacity: .35; }
+  85%  { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(.15); opacity: .35; }
+}
+
+/* It landed: stop looping, tip the pan out, and leave the floor clean. */
+.stage[data-mode="clean"][data-settled="1"] .brush { animation: parkbrush .7s ease forwards; }
+.stage[data-mode="clean"][data-settled="1"] .pile { animation: none; transform: scale(.001); opacity: 0; }
+.stage[data-mode="clean"][data-settled="1"] .mote { animation: none; opacity: 0; }
+.stage[data-mode="clean"][data-settled="1"] .pan { animation: tipout 1.05s .25s cubic-bezier(.4,0,.3,1.3) forwards; }
+.stage[data-mode="clean"][data-settled="1"] .pandust { animation: emptyout .55s .5s ease-in forwards; }
+
+@keyframes parkbrush {
+  to { transform: translate(-30px, 2px) rotate(-16deg); }
+}
+@keyframes tipout {
+  40%  { transform: translate(6px, 0) rotate(-16deg); }
+  100% { transform: translate(10px, 0) rotate(-38deg); }
+}
+@keyframes emptyout {
+  to { transform: translate(26px, 16px) scale(.3); opacity: 0; }
+}
 .lid { transform-box: fill-box; transform-origin: 10% 100%; animation: openlid 1.7s ease-in-out infinite; }
 .paper { animation: dump 1.25s ease-in infinite; }
 .paper.d2 { animation-delay: .28s; }
@@ -242,7 +296,9 @@ mark { background: transparent; color: inherit; font-weight: 650;
        box-shadow: inset 0 -0.4em 0 rgba(47, 107, 94, .28); }
 .row.hit { outline: 2px solid var(--patina); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) {
-  .brush, .ash, .lid, .paper, .chip, .stage, .sun.rise { animation: none; }
+  .brush, .ash, .lid, .paper, .chip, .stage, .sun.rise,
+  .pile, .mote, .pan, .pandust { animation: none; }
+  .mote { opacity: 0; }
 }
 .state b { display: block; font-weight: 400; }
 .state em { display: block; font-style: normal; font-size: 11px;
@@ -256,6 +312,25 @@ button {
 button:hover:not(:disabled) { border-color: var(--patina); }
 button:disabled { opacity: 0.4; cursor: default; }
 button.go { background: var(--patina); border-color: var(--patina); color: var(--paper); }
+
+/* One thing to press. The rest stay reachable, they just stop competing. */
+button.primary {
+  font-size: 15px; padding: 11px 20px; border-radius: 12px;
+  display: inline-flex; align-items: center; gap: 9px;
+  box-shadow: 0 6px 18px rgba(62, 230, 162, .22);
+}
+button.primary:hover:not(:disabled) { filter: brightness(1.07); border-color: var(--patina); }
+button.primary .broomicon {
+  width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+button.primary:hover:not(:disabled) .broomicon { animation: broomwag .55s ease-in-out 2; }
+@keyframes broomwag { 50% { transform: rotate(-14deg); } }
+button.quiet { background: transparent; border-color: var(--rule); font-weight: 500; opacity: .92; }
+button.quiet:hover:not(:disabled) { background: var(--card); opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  button.primary:hover:not(:disabled) .broomicon { animation: none; }
+}
 .bar {
   position: fixed; z-index: 32; left: 50%; bottom: 14px; transform: translateX(-50%);
   width: min(700px, calc(100% - 28px));
@@ -635,7 +710,10 @@ body.welcoming .update.on {
       <li id="welcomefolders">Downloads, Desktop, and Documents stay closed until you allow them.</li>
     </ul>
     <div class="welcomesteps"><span>Caches</span><span>Leftovers</span><span>Apps</span></div>
-    <button class="scanbig" id="welcomescan" type="button">Scan</button>
+    <div class="welcomego">
+      <button class="scanbig" id="welcomeclean" type="button">Clean now</button>
+      <button class="welcomealt" id="welcomescan" type="button">Or just look first</button>
+    </div>
   </div>
 </div>
 <main>
@@ -699,11 +777,18 @@ body.welcoming .update.on {
   </div>
 
   <div class="bar">
-    <button class="go" id="scan">Scan</button>
-    <button id="pick" disabled title="Ticks leftover files only. The app stays installed.">Select leftovers</button>
+    <button class="go primary" id="oneclick">
+      <svg class="broomicon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14.5 3.5 10 8"/><path d="M13 6.5 17.5 11"/>
+        <path d="M10.5 8.5 4 15l5 5 6.5-6.5z"/><path d="M6 13.5 10.5 18"/>
+      </svg>
+      <span id="oneclicktext">Clean now</span>
+    </button>
     <span class="spacer"></span>
-    <button id="clear" disabled>Clear caches</button>
-    <button id="trash" disabled>Move to Trash</button>
+    <button class="quiet" id="scan">Scan</button>
+    <button class="quiet" id="pick" disabled title="Ticks leftover files only. The app stays installed.">Select leftovers</button>
+    <button class="quiet" id="clear" disabled>Clear caches</button>
+    <button class="quiet" id="trash" disabled>Move to Trash</button>
   </div>
   <p class="note" id="note"></p>
 
@@ -724,17 +809,43 @@ body.welcoming .update.on {
         <div class="gaugen"><b id="stagepct">0%</b></div>
       </div>
       <div class="scene scene-clean" aria-hidden="true">
-        <svg class="brushart" viewBox="0 0 320 260" aria-hidden="true">
-          <path d="M24 216 H296" stroke="#1f8f5c" stroke-width="2" stroke-linecap="round"/>
+        <svg class="brushart" viewBox="0 0 400 260" aria-hidden="true">
+          <path d="M24 216 H380" stroke="#1f8f5c" stroke-width="2" stroke-linecap="round"/>
           <ellipse cx="196" cy="214" rx="46" ry="5" fill="#0c2418" opacity=".9"/>
-          <g class="ash" fill="#3ee6a2">
-            <circle cx="78" cy="210" r="1.8"/><circle cx="94" cy="213" r="1.2"/><circle cx="66" cy="214" r="1"/>
+          <!-- The heap being swept. It shrinks as the sweep goes on, so the
+               brush looks like it is getting somewhere. -->
+          <g class="pile">
+            <path d="M58 215 C66 199 80 193 96 193 C114 193 128 200 136 215 Z" fill="#17684a"/>
+            <path d="M68 215 C74 204 84 199 95 199 C107 199 117 205 123 215 Z" fill="#2bb77e"/>
+            <circle cx="80" cy="203" r="2.4" fill="#8fffd0"/>
+            <circle cx="98" cy="199" r="2" fill="#d7fff0"/>
+            <circle cx="112" cy="206" r="2.2" fill="#3ee6a2"/>
+            <circle cx="90" cy="208" r="1.6" fill="#d7fff0"/>
+            <circle cx="122" cy="210" r="1.4" fill="#8fffd0"/>
           </g>
-          <g class="ash d2" fill="#d7fff0">
-            <circle cx="112" cy="211" r="1.5"/><circle cx="128" cy="208" r="1"/>
-          </g>
-          <g class="ash d3" fill="#3ee6a2">
-            <circle cx="142" cy="213" r="1.3"/><circle cx="156" cy="210" r="1"/>
+
+          <!-- Dust carried right, into the pan, not drifting off nowhere. -->
+          <g class="mote m1" fill="#3ee6a2"><circle cx="132" cy="208" r="1.7"/></g>
+          <g class="mote m2" fill="#d7fff0"><circle cx="126" cy="203" r="1.2"/></g>
+          <g class="mote m3" fill="#8fffd0"><circle cx="138" cy="211" r="1.4"/></g>
+          <g class="mote m4" fill="#3ee6a2"><circle cx="120" cy="206" r="1"/></g>
+          <g class="mote m5" fill="#d7fff0"><circle cx="144" cy="205" r="1.1"/></g>
+
+          <!-- The pan. It waits, fills, then tips over when the job lands. -->
+          <g class="pan">
+            <g class="panbody">
+              <path d="M300 215 L300 194 L372 186 L372 215 Z" fill="#0e3d2c" stroke="#3ee6a2" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M300 194 L372 186" fill="none" stroke="#8fffd0" stroke-width="1.5"/>
+              <path d="M303 215 L303 196.5 L369 189 L369 215 Z" fill="#146b48" opacity=".7"/>
+              <g class="pandust">
+                <ellipse cx="336" cy="211" rx="28" ry="4.5" fill="#1b5e42"/>
+                <circle cx="318" cy="207" r="1.8" fill="#3ee6a2"/>
+                <circle cx="336" cy="205.5" r="1.5" fill="#8fffd0"/>
+                <circle cx="354" cy="208" r="1.7" fill="#3ee6a2"/>
+              </g>
+              <path d="M370 190 C384 183 389 168 386 156" fill="none" stroke="#1f8f5c" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M370 190 C384 183 389 168 386 156" fill="none" stroke="#3ee6a2" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
           </g>
           <g class="brush">
             <g transform="translate(172 136) rotate(-30)">
@@ -924,6 +1035,7 @@ body.welcoming .update.on {
   <p class="foot" id="foot"></p>
   <p class="ver"><span id="ver"></span> &middot;
      <button class="permlink" id="permlink" type="button">Permissions</button></p>
+  <p class="tiny2" id="remindrow"></p>
 </main>
 
 <script>
@@ -956,14 +1068,19 @@ function mark(text, q) {
 
 function note(t) { $("#note").textContent = t; }
 
-function ask(title, body, ok) {
+function ask(title, body, ok, no) {
   return new Promise(resolve => {
     $("#asktitle").textContent = title;
     $("#askbody").textContent = body;
     $("#askok").textContent = ok || "OK";
+    // "Cancel" is wrong when the question is a genuine either/or, like being
+    // offered reminders: saying no there is an answer, not an escape.
+    const wasNo = $("#askcancel").textContent;
+    $("#askcancel").textContent = no || "Cancel";
     $("#askback").hidden = false;
     const finish = yes => {
       $("#askback").hidden = true;
+      $("#askcancel").textContent = wasNo;
       $("#askok").onclick = null;
       $("#askcancel").onclick = null;
       document.removeEventListener("keydown", onkey);
@@ -1428,7 +1545,8 @@ function speak() {
     return;
   }
   if (!rows.length) {
-    note("Press Scan. I will measure caches, leftovers and apps, then tell you what I can remove.");
+    note("Press Clean now and I will measure your caches and clear them in one go. "
+       + "Scan instead if you would rather look first.");
     return;
   }
   const cache = shownRows.filter(r => r.kind === "cache" || r.kind === "log");
@@ -2288,6 +2406,92 @@ async function trashFiles() {
   }
 }
 
+// Rufai's point: people do not forget because it is hard, they forget because
+// nothing asks them. So ask once, at the moment it makes sense -- right after
+// a clean that worked -- and never again whatever they answer.
+async function offerReminder() {
+  let st;
+  try { st = await (await fetch("/api/remind")).json(); } catch (e) { return; }
+  if (st.asked || st.on) return;
+  const yes = await ask("Want Skurra to keep an eye on this?",
+    "It will check about once a week in the background and only say something "
+    + "when there is a few GB worth clearing again \u2014 at most once a month. "
+    + "You can turn it off whenever you like.", "Yes, remind me", "No thanks");
+  try {
+    const r = await (await fetch("/api/remind", { method: "POST", body: JSON.stringify({ on: yes }) })).json();
+    if (yes && r.on) note("I will check now and then, and say something when it is worth it.");
+    else if (yes && !r.on) note(`I could not set that up${r.why ? ": " + r.why : ""}. Nothing was changed.`);
+  } catch (e) {}
+  drawRemind();
+}
+
+async function drawRemind() {
+  const row = $("#remindrow");
+  if (!row) return;
+  try {
+    const st = await (await fetch("/api/remind")).json();
+    row.innerHTML = `Reminders are <b>${st.on ? "on" : "off"}</b>. `
+      + `<button type="button" id="remindtoggle">${st.on ? "Turn off" : "Turn on"}</button>`;
+    $("#remindtoggle").onclick = async () => {
+      $("#remindtoggle").disabled = true;
+      try {
+        const r = await (await fetch("/api/remind",
+          { method: "POST", body: JSON.stringify({ on: !st.on }) })).json();
+        if (!st.on && !r.on) note(`Could not set that up${r.why ? ": " + r.why : ""}.`);
+      } catch (e) {}
+      drawRemind();
+    };
+  } catch (e) { row.textContent = ""; }
+}
+
+// The whole errand in one press: scan if we need to, gather every cache and
+// log, say the amount in one sentence, and clear. Caches and logs only --
+// things apps rebuild by themselves -- so nothing of yours moves and nothing
+// needs the Trash. Leftovers and apps stay a ticked, deliberate choice.
+$("#oneclick").onclick = async () => {
+  const btn = $("#oneclick");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try {
+    if (!rows.length) {
+      $("#oneclicktext").textContent = "Looking\u2026";
+      await scan();
+      if (!rows.length) { note("Nothing to look at yet."); return; }
+    }
+    const items = rows.filter(r => r.kind === "cache" || r.kind === "log");
+    if (!items.length) {
+      note("No caches worth clearing. Your disk is already tidy on that front.");
+      return;
+    }
+    const total = size(mb(items));
+    const caches = items.filter(r => r.kind === "cache").length;
+    const logs = items.length - caches;
+    const what = [caches ? `${caches} cache${caches === 1 ? "" : "s"}` : "",
+                  logs ? `${logs} log${logs === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
+    const care = items.filter(r => r.level === "important");
+    const warn = care.length
+      ? `\n\nTake care with:\n${care.map(r => `\u2022 ${r.name} \u2014 ${r.why}`).join("\n")}`
+      : "";
+    if (!await ask(`Clear ${total} of cache?`,
+          `That is ${what}. Apps rebuild these by themselves.${warn}`
+          + `\n\nNothing of yours is moved, and nothing goes to the ${T()}.`, "Clean now")) return;
+
+    for (const r of items) chosen.add(r.path);
+    busy(true, `Clearing ${total}.`, "Clearing");
+    const res = await runJob("/api/clear", items, true);
+    await celebrate(freedItems(items, res), "Cleared");
+    await scan();
+    report(res, "Cleared:");
+    if (res.done) offerReminder();
+  } catch (e) {
+    busy(false);
+    note(`Could not finish: ${e.message || e}. Check "What Skurra has moved" for what did go.`);
+  } finally {
+    btn.disabled = false;
+    $("#oneclicktext").textContent = "Clean now";
+  }
+};
+
 $("#clear").onclick = async () => {
   const items = picked(["cache", "log"]);
   const names = items.map(r => `${r.name} (${r.where})`).join("\n");
@@ -2554,11 +2758,13 @@ function hideWelcome() {
   document.body.classList.remove("welcoming");
 }
 $("#welcomescan").onclick = () => { hideWelcome(); scan(); };
+$("#welcomeclean").onclick = () => { hideWelcome(); $("#oneclick").click(); };
 
 speak();
 showWelcome();
 checkUpdate().then(loadBin).catch(() => {});
 lastUpdateReport().catch(() => {});      // know which OS we are on before wording the bin
+drawRemind();
 loadLog();
 </script>
 </body>

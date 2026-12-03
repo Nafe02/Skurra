@@ -1,5 +1,5 @@
 {
-  "version": "1.22.27",
+  "version": "1.23.0",
   "url": "https://github.com/nafe02/Skurra/releases/latest",
-  "notes": "Opening an update no longer stalls, and if it cannot open, Skurra says so in plain words."
+  "notes": "One press clears your caches, Skurra can remind you when they build up again, and the sweep now has a dustpan to sweep into."
 }
