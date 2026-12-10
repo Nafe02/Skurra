@@ -108,6 +108,8 @@ h2 { font-size: 17px; font-weight: 600; margin: calc(var(--step) * 1.4) 0 2px; }
   color: #3ee6a2; border: 1px solid #1f8f5c; border-radius: 999px; padding: 6px 12px;
 }
 .welcomego { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.welcomehint { font-size: 14px; color: #9fada7; margin: 4px 0 6px; text-align: center; max-width: 320px; line-height: 1.4; }
+.welcomerow { display: flex; gap: 16px; justify-content: center; margin-top: 2px; }
 button.welcomealt {
   background: none; border: 0; color: var(--dim); font-weight: 500; font-size: 13px;
   text-decoration: underline; padding: 2px 6px;
@@ -196,6 +198,7 @@ button.scanbig:hover { border-color: transparent; filter: brightness(1.06); }
 }
 .stagesub { margin: 6px 0 0; color: #c5cec9; font-size: 15px; min-height: 22px;
             overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stagehint { margin: 10px auto 0; max-width: 380px; color: #6b8c7d; font-size: 13px; line-height: 1.4; }
 .reelbig { margin: 8px 0 0; font-size: 44px; font-weight: 760; letter-spacing: -0.05em; color: #3ee6a2; }
 .reellist { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 0; margin-top: 14px; }
 .stage:not([data-mode="done"]):not([data-mode="complete"]) .reelbig,
@@ -711,8 +714,12 @@ body.welcoming .update.on {
     </ul>
     <div class="welcomesteps"><span>Caches</span><span>Leftovers</span><span>Apps</span></div>
     <div class="welcomego">
-      <button class="scanbig" id="welcomeclean" type="button">Clean now</button>
-      <button class="welcomealt" id="welcomescan" type="button">Or just look first</button>
+      <p class="welcomehint">Look first — see exactly what's taking up space before anything is cleared.</p>
+      <button class="scanbig" id="welcomescan" type="button">Scan first</button>
+      <div class="welcomerow">
+        <button class="welcomealt" id="welcomeclean" type="button">Clean now</button>
+        <button class="welcomealt" id="welcomeall" type="button">Select all</button>
+      </div>
     </div>
   </div>
 </div>
@@ -916,6 +923,7 @@ body.welcoming .update.on {
       <h2 class="stagetitle" id="stagetitle">Scanning your system</h2>
       <p class="reelbig" id="reelbig"></p>
       <p class="stagesub" id="stagesub"></p>
+      <p class="stagehint" id="stagehint"></p>
       <div class="reellist" id="reellist"></div>
       <button class="stagedone" id="stagedone" type="button">Done</button>
     </div>
@@ -1138,6 +1146,10 @@ function openStage(mode, title) {
     $("#reelbig").textContent = "";
     $("#reellist").innerHTML = "";
   }
+  const hint = $("#stagehint");
+  if (hint) hint.textContent = mode === "clean"
+    ? "Apps rebuild their caches automatically — none of your documents or photos are touched."
+    : "";
 }
 
 function closeStage() {
@@ -1176,7 +1188,7 @@ function finish() {
 
 function stageFor(label) {
   const l = label || "";
-  if (l === "Clearing" || l.indexOf("Clear") === 0) return ["clean", "Clearing what you chose"];
+  if (l === "Clearing" || l.indexOf("Clear") === 0) return ["clean", "Freeing up your storage"];
   if (l.indexOf("Mov") === 0) return ["clean", "Moving it to the " + T()];
   if (l === "Emptying") return ["empty", "Emptying the " + T()];
   if (l === "Deleting") return ["empty", "Deleting for good"];
@@ -2759,6 +2771,13 @@ function hideWelcome() {
 }
 $("#welcomescan").onclick = () => { hideWelcome(); scan(); };
 $("#welcomeclean").onclick = () => { hideWelcome(); $("#oneclick").click(); };
+$("#welcomeall").onclick = async () => {
+  hideWelcome();
+  await scan();
+  for (const r of rows) chosen.add(r.path);
+  document.querySelectorAll(".row input[type=checkbox]").forEach(box => { box.checked = true; });
+  refresh();
+};
 
 speak();
 showWelcome();

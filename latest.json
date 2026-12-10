@@ -1,5 +1,5 @@
 {
-  "version": "1.23.0",
+  "version": "1.24.0",
   "url": "https://github.com/nafe02/Skurra/releases/latest",
-  "notes": "One press clears your caches, Skurra can remind you when they build up again, and the sweep now has a dustpan to sweep into."
+  "notes": "Welcome screen now puts scanning first so you see what's there before clearing. New Select all shortcut. The cleaning screen now explains what's happening in plain language."
 }
