@@ -1461,10 +1461,22 @@ function draw() {
     }
   }
 
-  $("#skip").innerHTML = skipped.length
-    ? `Left alone: ${skipped.map(s => `<b>${s.name}</b> (${size(s.mb)}, ${s.why})`).join(", ")}. `
-      + `Quit that program and scan again if you want ${skipped.length === 1 ? "it" : "them"} gone.`
-    : "";
+  if (skipped.length === 0) {
+    $("#skip").innerHTML = "";
+  } else {
+    const byReason = {};
+    for (const s of skipped) {
+      const r = s.why || "in use";
+      if (!byReason[r]) byReason[r] = 0;
+      byReason[r]++;
+    }
+    const total = skipped.length;
+    const parts = Object.entries(byReason).map(([why, n]) =>
+      `${n} ${n === 1 ? "item" : "items"} — ${why}`
+    );
+    $("#skip").innerHTML = `Left alone: ${parts.join("; ")}. `
+      + `Quit that program and scan again if you want ${total === 1 ? "it" : "them"} gone.`;
+  }
   $("#foot").textContent = rows.length
     ? (WIN ? "Programs are removed by their own uninstaller. App data goes to the Recycle Bin first, so you can change your mind. Caches are cleared on the spot."
            : "Apps and app data go to the Trash first, so you can change your mind. Caches are cleared on the spot.")
@@ -1574,14 +1586,23 @@ function speak() {
 }
 
 function report(res, verb) {
+  const clip = (arr, n) => arr.length > n
+    ? arr.slice(0, n).join(", ") + ` and ${arr.length - n} more`
+    : arr.join(", ");
   let msg = `${verb} ${res.done} of ${res.asked}.`;
   if (res.partly && res.partly.length)
-    msg += ` ${res.partly.join(", ")} ${res.partly.length === 1 ? "was" : "were"} only partly cleared — some files are open right now. Quit that app and scan again for the rest.`;
-  if (res.failed && res.failed.length) msg += ` Could not touch ${res.failed.join(", ")}. Quit it first, then try again.`;
+    msg += ` ${clip(res.partly, 2)} ${res.partly.length === 1 ? "was" : "were"} only partly cleared — some files are open right now. Quit that app and scan again for the rest.`;
+  if (res.failed && res.failed.length)
+    msg += ` Could not touch ${clip(res.failed, 2)}. Quit it first, then try again.`;
   note(msg);
-  $("#warn").textContent = res.refused && res.refused.length
-    ? "Skurra refused " + res.refused.map(r => `${r.name} (${r.why})`).join(", ")
-    : "";
+  if (res.refused && res.refused.length) {
+    const n = res.refused.length;
+    const shown = res.refused.slice(0, 2).map(r => `${r.name} (${r.why})`).join(", ");
+    const extra = n > 2 ? ` and ${n - 2} more` : "";
+    $("#warn").textContent = `Left aside: ${shown}${extra}`;
+  } else {
+    $("#warn").textContent = "";
+  }
   loadLog();
 }
 

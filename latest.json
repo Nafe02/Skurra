@@ -1,5 +1,5 @@
 {
-  "version": "1.24.0",
+  "version": "1.25.0",
   "url": "https://github.com/nafe02/Skurra/releases/latest",
-  "notes": "Welcome screen now puts scanning first so you see what's there before clearing. New Select all shortcut. The cleaning screen now explains what's happening in plain language."
+  "notes": "Temp files that were already cleaned up no longer show as errors. Locked files now show as a tidy count instead of a wall of filenames."
 }

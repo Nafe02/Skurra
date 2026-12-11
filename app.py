@@ -35,7 +35,7 @@ HOME = Path.home()
 PORT = 8765
 
 # Bump this every time you ship a new build. Numbers only, dots between.
-VERSION = "1.24.0"
+VERSION = "1.25.0"
 
 # Where Skurra looks for news of a newer version: a small JSON file like
 #   {"version": "1.1.0", "url": "https://.../Skurra.dmg", "notes": "What changed"}
@@ -2761,8 +2761,13 @@ def run_sweep(body, wipe, stamp):
         if ok and wipe and not is_cache(path):
             ok, why = False, "not a cache, it belongs in the Trash"
         if not ok:
-            refused.append({"name": name, "why": why})
-            record({"at": stamp, "did": "refused", "path": path, "why": why})
+            if why == "does not exist":
+                done += 1  # already gone — count as cleared, no warning
+                record({"at": stamp, "did": "cleared", "path": path, "name": name,
+                        "where": it.get("where"), "kind": it.get("kind"), "mb": 0})
+            else:
+                refused.append({"name": name, "why": why})
+                record({"at": stamp, "did": "refused", "path": path, "why": why})
             continue
         note = dict(at=stamp, path=path, name=it.get("name"), where=it.get("where"),
                     days=it.get("days"), kind=it.get("kind"), change=it.get("change"))
