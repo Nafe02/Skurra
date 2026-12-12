@@ -1,5 +1,5 @@
 {
-  "version": "1.25.0",
+  "version": "1.24.0",
   "url": "https://github.com/nafe02/Skurra/releases/latest",
-  "notes": "Temp files that were already cleaned up no longer show as errors. Locked files now show as a tidy count instead of a wall of filenames."
+  "notes": "Cleaner interface, faster scanning, and better handling of files in use."
 }

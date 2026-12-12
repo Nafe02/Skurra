@@ -13,6 +13,9 @@ name: Build and release
 
 on:
   push:
+    branches: [main]
+    paths-ignore:
+      - latest.json
     tags: ["v*"]
   workflow_dispatch:
 
@@ -204,5 +207,5 @@ jobs:
           git add latest.json
           git diff --cached --quiet && exit 0
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "Offer ${{ steps.v.outputs.version }} now that the Mac and Windows downloads exist."
+            commit -m "Offer ${{ steps.v.outputs.version }} now that the Mac and Windows downloads exist. [skip ci]"
           git push origin HEAD:main
