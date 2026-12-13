@@ -1475,7 +1475,7 @@ function draw() {
       `${n} ${n === 1 ? "item" : "items"} — ${why}`
     );
     $("#skip").innerHTML = `Left alone: ${parts.join("; ")}. `
-      + `Quit that program and scan again if you want ${total === 1 ? "it" : "them"} gone.`;
+      + `${WIN ? "Close" : "Quit"} that ${WIN ? "program" : "app"} and scan again if you want ${total === 1 ? "it" : "them"} gone.`;
   }
   $("#foot").textContent = rows.length
     ? (WIN ? "Programs are removed by their own uninstaller. App data goes to the Recycle Bin first, so you can change your mind. Caches are cleared on the spot."
