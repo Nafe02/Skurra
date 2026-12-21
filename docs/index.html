@@ -8,8 +8,8 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%233ee6a2' stroke-width='6' stroke-dasharray='52 18' transform='rotate(-90 16 16)'/></svg>">
 <style>
 :root {
-  --paper: #050709; --card: #101518; --ink: #f7faf8; --dim: #c5cec9;
-  --rule: rgba(255,255,255,.14); --green: #3ee6a2; --track: #1f8f5c; --on: #04150e;
+  --paper: #09101e; --card: #111d2e; --ink: #e8f1ee; --dim: #7a95a4;
+  --rule: rgba(255,255,255,.10); --green: #3ee6a2; --track: #1f8f5c; --on: #04150e;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -22,7 +22,7 @@ a { color: inherit; }
 nav {
   position: fixed; inset: 0 0 auto; height: 64px; z-index: 10;
   display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
-  background: rgba(5,7,9,.72); backdrop-filter: blur(16px);
+  background: rgba(9,16,30,.72); backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(62,230,162,.18);
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 750; letter-spacing: -0.03em; }
@@ -101,7 +101,7 @@ h2 { margin: 0 0 10px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.05e
 .ticks li::before { content: ""; position: absolute; left: 0; top: 8px; width: 8px; height: 8px; border-radius: 2px; background: var(--green); }
 
 .stage {
-  background: #0c1214; border: 1px solid rgba(62,230,162,.35); border-radius: 18px; padding: 16px;
+  background: #0d1824; border: 1px solid rgba(62,230,162,.35); border-radius: 18px; padding: 16px;
 }
 .stage-top { display: flex; gap: 8px; margin-bottom: 12px; }
 .chip { font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--rule); color: var(--dim); }
@@ -114,7 +114,7 @@ h2 { margin: 0 0 10px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.05e
 .finder i::after { content: ""; position: absolute; width: 6px; height: 2px; background: #14181a; right: -5px; bottom: -1px; transform: rotate(40deg); }
 .row {
   display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 6px;
-  border-radius: 10px; background: #101816; border: 1px solid rgba(62,230,162,.22); font-size: 14px;
+  border-radius: 10px; background: #111d2e; border: 1px solid rgba(62,230,162,.22); font-size: 14px;
 }
 .row.spot { box-shadow: inset 0 0 0 2px var(--green); }
 .sw { width: 8px; height: 8px; border-radius: 2px; background: #8d98a0; flex: none; }
@@ -122,7 +122,7 @@ h2 { margin: 0 0 10px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.05e
 .row b { flex: 1; font-weight: 650; }
 .row span { color: var(--dim); font-size: 13px; }
 .pop {
-  margin-top: 12px; padding: 14px; border-radius: 14px; background: #12181b;
+  margin-top: 12px; padding: 14px; border-radius: 14px; background: #111d2e;
   border: 1px solid #1f8f5c; width: min(100%, 320px); margin-left: auto;
 }
 .pop .mark { margin: 0 0 6px; font-size: 11px; letter-spacing: .22em; color: var(--green); font-weight: 750; }
@@ -130,7 +130,7 @@ h2 { margin: 0 0 10px; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.05e
 .pop em { display: block; font-style: normal; color: var(--dim); font-size: 13px; }
 .pop code {
   display: block; margin-top: 8px; padding: 8px 10px; border-radius: 8px;
-  background: #0c1612; border: 1px solid rgba(62,230,162,.4); color: #f4fff8;
+  background: #09101e; border: 1px solid rgba(62,230,162,.4); color: #e8f1ee;
   font-size: 12px; word-break: break-all;
 }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -175,8 +175,8 @@ footer a { color: var(--dim); }
 <header class="hero" id="top">
   <div id="download">
     <p class="eyebrow">SKURRA</p>
-    <h1>Scan. Clear. Stay in control.</h1>
-    <p class="lead">Skurra finds what you can clear on a Mac or Windows. Caches go with the brush. Everything else waits until you decide.</p>
+    <h1>Your storage,<br>a bit lighter.</h1>
+    <p class="lead">Skurra finds what your Mac or PC no longer needs. Caches go with the brush. Everything else waits until you decide.</p>
     <ul class="promises">
       <li>Your files stay on this computer.</li>
       <li>Nothing is thrown away until you tick it and say yes.</li>

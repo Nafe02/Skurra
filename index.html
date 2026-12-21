@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skurra</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%232f6b5e' stroke-width='6' stroke-dasharray='52 18' stroke-linecap='round' transform='rotate(-90 16 16)'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%233ee6a2' stroke-width='6' stroke-dasharray='52 18' stroke-linecap='round' transform='rotate(-90 16 16)'/></svg>">
 <style>
 /* ============ YOUR CONTROL PANEL ============ */
 :root {
@@ -117,6 +117,13 @@ button.welcomealt {
   text-decoration: underline; padding: 2px 6px;
 }
 button.welcomealt:hover { color: var(--ink); }
+body.light .welcome { background: #f0f8f5; color: #0a1a14; }
+body.light .welcomecard { background: #ffffff; border-color: rgba(26,122,72,.35); box-shadow: 0 18px 48px rgba(0,0,0,.12); }
+body.light .welcomecard h2,
+body.light .welcomering b { color: #0a1a14; }
+body.light .welcomecard p,
+body.light .promises li { color: #3a5a52; }
+body.light .welcomehint { color: #4a6a60; }
 button.scanbig {
   margin-top: 12px; background: #3ee6a2; color: #04150e; border: 0; border-radius: 999px;
   padding: 12px 48px; font-size: 16px; font-weight: 750; letter-spacing: -0.02em;
@@ -723,17 +730,15 @@ body.light .toggle-light-label { display: block; }
       </svg>
       <b>Scan</b>
     </div>
-    <h2>Welcome to Skurra</h2>
-    <p>Scan finds what you can clear.</p>
+    <h2 id="welcometitle">Your Mac,<br>a bit lighter.</h2>
+    <p>Skurra finds what you no longer need. Free, no subscription ever.</p>
     <ul class="promises">
-      <li>Your files stay on this computer.</li>
-      <li>Nothing is thrown away until you tick it and say yes.</li>
-      <li id="welcomebin">Thrown-away things go to the Trash or Recycle Bin. You can put them back.</li>
-      <li id="welcomefolders">Downloads, Desktop, and Documents stay closed until you allow them.</li>
+      <li>Caches, logs, and leftovers — found and listed.</li>
+      <li>Nothing removed until you tick it and confirm.</li>
+      <li id="welcomebin">Files go to Trash. You can put them back.</li>
     </ul>
-    <div class="welcomesteps"><span>Caches</span><span>Leftovers</span><span>Apps</span></div>
     <div class="welcomego">
-      <p class="welcomehint">Look first — see exactly what's taking up space before anything is cleared.</p>
+      <p class="welcomehint">Start by scanning — see what's there first.</p>
       <button class="scanbig" id="welcomescan" type="button">Scan first</button>
       <div class="welcomerow">
         <button class="welcomealt" id="welcomeclean" type="button">Clean now</button>
@@ -2834,6 +2839,13 @@ $("#welcomeall").onclick = async () => {
   });
 })();
 speak();
+(function() {
+  var isWin = /Windows/i.test(navigator.userAgent);
+  var title = document.getElementById('welcometitle');
+  if (isWin && title) title.innerHTML = 'Your PC,<br>a bit lighter.';
+  var bin = document.getElementById('welcomebin');
+  if (isWin && bin) bin.textContent = 'Files go to Recycle Bin. You can put them back.';
+})();
 showWelcome();
 checkUpdate().then(loadBin).catch(() => {});
 lastUpdateReport().catch(() => {});      // know which OS we are on before wording the bin
