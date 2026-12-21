@@ -731,12 +731,12 @@ body.light .toggle-light-label { display: block; }
       </svg>
       <b>Scan</b>
     </div>
-    <h2 id="welcometitle">Your Mac,<br>a bit lighter.</h2>
+    <h2>Your computer,<br>a bit lighter.</h2>
     <p>Skurra finds what you no longer need. Free, no subscription ever.</p>
     <ul class="promises">
       <li>Caches, logs, and leftovers — found and listed.</li>
       <li>Nothing removed until you tick it and confirm.</li>
-      <li id="welcomebin">Files go to Trash. You can put them back.</li>
+      <li>Files go to Trash or Recycle Bin. You can put them back.</li>
     </ul>
     <div class="welcomego">
       <p class="welcomehint">Start by scanning — see what's there first.</p>
@@ -2840,13 +2840,6 @@ $("#welcomeall").onclick = async () => {
   });
 })();
 speak();
-(function() {
-  var isWin = /Windows/i.test(navigator.userAgent);
-  var title = document.getElementById('welcometitle');
-  if (isWin && title) title.innerHTML = 'Your PC,<br>a bit lighter.';
-  var bin = document.getElementById('welcomebin');
-  if (isWin && bin) bin.textContent = 'Files go to Recycle Bin. You can put them back.';
-})();
 showWelcome();
 checkUpdate().then(loadBin).catch(() => {});
 lastUpdateReport().catch(() => {});      // know which OS we are on before wording the bin
