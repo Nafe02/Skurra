@@ -1,5 +1,5 @@
 {
-  "version": "1.31.0",
+  "version": "1.32.0",
   "url": "https://github.com/nafe02/Skurra/releases/latest",
   "notes": "Locked files now show as a tidy count instead of a wall of filenames. Files already cleaned up before you clicked Clear no longer show as errors."
 }
