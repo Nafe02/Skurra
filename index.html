@@ -409,6 +409,10 @@ body { padding-bottom: 92px; }
 }
 body.light .row input[type="checkbox"],
 body.light .box summary .boxcheck { background: #fff; border-color: #c5ddd7; }
+body.light .row input[type="checkbox"]:checked,
+body.light .box summary .boxcheck:checked,
+body.light .row input[type="checkbox"]:indeterminate,
+body.light .box summary .boxcheck:indeterminate { background-color: #111827; border-color: #111827; }
 .who { flex: 1; min-width: 0; }
 .who b { display: block; font-weight: 500; }
 .who em { display: block; font-style: normal; color: var(--dim); font-size: 12px; }
@@ -500,10 +504,10 @@ h3.important { color: #b5643d; }
              letter-spacing: .06em; }
 .smallhead::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 /* ---- disk view ---- */
-.viewrow { display: flex; align-items: center; gap: 12px; margin-bottom: var(--step); }
 .views {
   position: relative; display: grid; grid-template-columns: 1fr 1fr;
   width: min(320px, 100%); padding: 4px; gap: 0;
+  margin-bottom: var(--step);
   border-radius: 999px; background: #09101e; border: 1px solid #1f8f5c;
 }
 .views::before {
@@ -883,12 +887,9 @@ body.welcoming .update.on {
   </div>
   <p class="note" id="note"></p>
 
-  <div class="viewrow">
-    <div class="views" id="views">
-      <button class="view on" data-view="clean" type="button">Clean up</button>
-      <button class="view" data-view="disk" type="button">Disk space</button>
-    </div>
-    <button class="quiet" id="pick" hidden>Select Leftovers</button>
+  <div class="views" id="views">
+    <button class="view on" data-view="clean" type="button">Clean up</button>
+    <button class="view" data-view="disk" type="button">Disk space</button>
   </div>
 
   <div class="stage" id="stage" hidden data-mode="scan">
@@ -1024,6 +1025,7 @@ body.welcoming .update.on {
            placeholder="Search by name. ↑↓ moves, Enter ticks">
     <button class="fclear" id="fclear" type="button" title="Clear" hidden>&times;</button>
     <span class="fcount" id="fcount"></span>
+    <button class="quiet" id="pick" hidden style="margin-left:8px;flex:none">Select Leftovers</button>
   </div>
   <p class="warn" id="offscreen"></p>
 
@@ -1794,6 +1796,7 @@ function celebrate(items, headline) {
 
 let here = null, dirRows = [];
 const dpick = new Set();
+const autoAsked = new Set();
 
 function arc(cx, cy, r0, r1, a0, a1) {
   const pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
@@ -1975,10 +1978,16 @@ function drawDisk(data) {
     .sort((a, b) => (b.days || 0) - (a.days || 0) || (b.mb || 0) - (a.mb || 0));
   diskBiggest = shown.length ? Math.max(...shown.map(i => i.mb)) : 1;
   if (data.error === "allow") {
+    if (!autoAsked.has(data.allow)) {
+      autoAsked.add(data.allow);
+      note(`Requesting access to ${esc(data.name)}\u2026`);
+      allowSearchFolder(data.allow);
+      return;
+    }
     $("#flist").innerHTML = `<div class="empty2">${esc(data.name)} stays closed until you allow it.
       <button type="button" class="go allow" data-allow="${esc(data.allow)}">Allow ${esc(data.name)}</button></div>`;
     const allow = $("#flist").querySelector(".allow");
-    if (allow) allow.onclick = () => allowSearchFolder(allow.dataset.allow);
+    if (allow) allow.onclick = () => { autoAsked.delete(data.allow); allowSearchFolder(allow.dataset.allow); };
     $("#sun").innerHTML = "";
     $("#keys").innerHTML = "";
     note(`${data.name} stays closed until you allow it.`);

@@ -35,7 +35,7 @@ HOME = Path.home()
 PORT = 8765
 
 # Bump this every time you ship a new build. Numbers only, dots between.
-VERSION = "1.32.0"
+VERSION = "1.33.0"
 
 # Where Skurra looks for news of a newer version: a small JSON file like
 #   {"version": "1.1.0", "url": "https://.../Skurra.dmg", "notes": "What changed"}
@@ -2149,9 +2149,6 @@ def permissions():
         if r == HOME:
             continue
         remembered = state["folders"].get(str(r), "unknown")
-        if (not WINDOWS and remembered == "granted"
-                and state["grant_versions"].get(str(r)) != VERSION):
-            remembered = "unknown"
         out.append({"name": r.name, "path": str(r),
                     "why": WHY_FOLDER.get(r.name, "Measures what is in here."),
                     "state": remembered})
