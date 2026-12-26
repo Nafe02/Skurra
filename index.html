@@ -500,9 +500,10 @@ h3.important { color: #b5643d; }
              letter-spacing: .06em; }
 .smallhead::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 /* ---- disk view ---- */
+.viewrow { display: flex; align-items: center; gap: 12px; margin-bottom: var(--step); }
 .views {
   position: relative; display: grid; grid-template-columns: 1fr 1fr;
-  width: min(320px, 100%); padding: 4px; gap: 0; margin-bottom: var(--step);
+  width: min(320px, 100%); padding: 4px; gap: 0;
   border-radius: 999px; background: #09101e; border: 1px solid #1f8f5c;
 }
 .views::before {
@@ -517,7 +518,8 @@ h3.important { color: #b5643d; }
   background: transparent; color: #e8f1ee;
 }
 .view.on { background: transparent; color: #04150e; }
-.view:hover:not(.on) { color: #fff; }
+.view:hover:not(.on) { color: #fff; background: rgba(255,255,255,0.1); }
+body.light .view:hover:not(.on) { color: #0a1a14; background: rgba(0,0,0,0.06); }
 .disk { display: block; }
 .disk[hidden] { display: none; }
 .diskintro h2 { margin: 4px 0 4px; font-size: 28px; font-weight: 720; letter-spacing: -0.04em; }
@@ -873,16 +875,20 @@ body.welcoming .update.on {
         <path d="M14.5 3.5 10 8"/><path d="M13 6.5 17.5 11"/>
         <path d="M10.5 8.5 4 15l5 5 6.5-6.5z"/><path d="M6 13.5 10.5 18"/>
       </svg>
-      <span id="oneclicktext">Clean Caches</span>
+      <span id="oneclicktext">Clear Caches</span>
     </button>
     <span class="spacer"></span>
+    <button class="quiet" id="trash" disabled>Move to Trash</button>
     <button class="quiet" id="scan">Scan</button>
   </div>
   <p class="note" id="note"></p>
 
-  <div class="views" id="views">
-    <button class="view on" data-view="clean" type="button">Clean up</button>
-    <button class="view" data-view="disk" type="button">Disk space</button>
+  <div class="viewrow">
+    <div class="views" id="views">
+      <button class="view on" data-view="clean" type="button">Clean up</button>
+      <button class="view" data-view="disk" type="button">Disk space</button>
+    </div>
+    <button class="quiet" id="pick" hidden>Select Leftovers</button>
   </div>
 
   <div class="stage" id="stage" hidden data-mode="scan">
@@ -1284,6 +1290,8 @@ function busy(on, message, label) {
   } else closeStage();
   $("#scan").disabled = on;
   $("#empty").disabled = on;
+  if (on) { $("#trash").disabled = true; $("#pick").disabled = true; }
+  else { $("#pick").disabled = false; }
   watch(on);
   if (message && !on) note(message);
   else if (message && $("#stage").hidden) note(message);
@@ -1457,6 +1465,7 @@ function group(level, title, blurb, list, biggest) {
 
 function drawFinder(shownRows, searching) {
   $("#finder").hidden = !rows.length;
+  $("#pick").hidden = view !== "clean" || !rows.length;
   $("#fclear").hidden = !searching;
   const big = rows.filter(r => !r.small).length;
   const extra = shownRows.filter(r => r.small).length;
@@ -1598,6 +1607,10 @@ function draw() {
 }
 
 function refresh() {
+  const t = picked(["app", "idle", "installer"]).length;
+  $("#trash").disabled = !t;
+  const hasApp = picked(["app"]).length > 0;
+  $("#trash").innerHTML = (WIN && hasApp ? "Remove" : "Move to " + T()) + (t ? ` <span class="count">(${t})</span>` : "");
 
   // The buttons count everything ticked, including rows not on screen. Say so,
   // name the real reason, and always leave a way to clear them: a count you
@@ -2064,6 +2077,7 @@ function enterDisk() {
   $("#diskview").hidden = false;
   document.body.classList.add("wide");
   $("#finder").hidden = true;
+  $("#pick").hidden = true;
 }
 
 async function loadRoots() {
@@ -2230,6 +2244,7 @@ for (const b of document.querySelectorAll(".view")) {
     document.body.classList.toggle("wide", view === "disk");
     $("#scan").textContent = "Scan";
     $("#finder").hidden = view === "disk" || !rows.length;
+    $("#pick").hidden = view === "disk" || !rows.length;
     if (view === "disk") showDisk();
     else { dpick.clear(); rows.length ? draw() : note(""); }
   };
@@ -2368,6 +2383,7 @@ async function allowSearchFolder(path) {
     await fetch("/api/permission-ask", { method: "POST", body: JSON.stringify({ path }) });
   } catch (e) { /* the search can be tried again */ }
   busy(false);
+  showDisk();
   const q = (view === "disk" ? diskQuery : query).trim();
   if (view === "disk" && here && (here.allow === path || normPath(here.path) === normPath(path))) {
     openDir(path);
@@ -2428,6 +2444,44 @@ $("#scan").onclick = async () => {
   else note("Pick a folder below, then Scan can measure it.");
 };
 
+
+$("#pick").onclick = () => {
+  const idleRows = visible().filter(r => r.kind === "idle" && r.level === "safe");
+  const allPicked = idleRows.length > 0 && idleRows.every(r => chosen.has(r.path));
+  if (allPicked) {
+    for (const r of idleRows) chosen.delete(r.path);
+  } else {
+    for (const r of idleRows) chosen.add(r.path);
+    $("#box-data").open = true;
+  }
+  draw();
+};
+
+$("#trash").onclick = async () => {
+  if (view === "disk") return trashFiles();
+  const items = picked(["app", "idle", "installer"]);
+  const names = items.map(r => r.name).join("\n");
+  const care = items.filter(r => r.level === "important");
+  const warn = care.length
+    ? `\n\nTake care with:\n${care.map(r => `\u2022 ${r.name} \u2014 ${r.why}`).join("\n")}`
+    : "";
+  const apps = items.some(r => r.kind === "app");
+  const title = apps && WIN ? "Remove these?" : `Move these to the ${T()}?`;
+  const body = (apps && WIN
+    ? `${names}${warn}\n\nPrograms open their own uninstaller. Folders go to the Recycle Bin.`
+    : `${names}${warn}\n\nYou can drag them back out until you empty it.`).trim();
+  if (!await ask(title, body, apps && WIN ? "Remove" : "Move")) return;
+  busy(true, `Moving to ${T()}.`, `Moving to ${T()}`);
+  try {
+    const res = await runJob("/api/trash", items, true);
+    await celebrate(freedItems(items, res), WIN && apps ? "Removed" : `Moved to the ${T()}`);
+    await scan();
+    report(res, WIN && apps ? "Removed:" : `Moved to the ${T()}:`);
+  } catch (e) {
+    busy(false);
+    note(`Could not finish moving: ${e.message || e}.`);
+  }
+};
 
 // Long jobs (clearing, trashing, emptying) are started, then watched. Doing
 // them inside one request is how a clear that worked could still report
@@ -2555,7 +2609,7 @@ $("#oneclick").onclick = async () => {
       ? `\n\nTake care with:\n${care.map(r => `\u2022 ${r.name} \u2014 ${r.why}`).join("\n")}`
       : "";
     if (!await ask(`Clear ${total} of cache?`,
-          `That is ${what}. Apps rebuild these by themselves.${warn}`, "Clean Caches")) return;
+          `That is ${what}. Apps rebuild these by themselves.${warn}`, "Clear Caches")) return;
 
     for (const r of items) chosen.add(r.path);
     busy(true, `Clearing ${total}.`, "Clearing");
@@ -2569,7 +2623,7 @@ $("#oneclick").onclick = async () => {
     note(`Could not finish: ${e.message || e}. Check "What Skurra has moved" for what did go.`);
   } finally {
     btn.disabled = false;
-    $("#oneclicktext").textContent = "Clean Caches";
+    $("#oneclicktext").textContent = "Clear Caches";
   }
 };
 

@@ -35,7 +35,7 @@ HOME = Path.home()
 PORT = 8765
 
 # Bump this every time you ship a new build. Numbers only, dots between.
-VERSION = "1.31.0"
+VERSION = "1.32.0"
 
 # Where Skurra looks for news of a newer version: a small JSON file like
 #   {"version": "1.1.0", "url": "https://.../Skurra.dmg", "notes": "What changed"}
@@ -109,17 +109,14 @@ FOLDERS = APPDATA_DIRS + [CACHES_DIR]
 def allowed_folder(path):
     """Did the person allow this one?
 
-    Unknown is not a yes. On a Mac, looking inside Desktop or Downloads is
-    what makes the system question appear, and an older grant does not
-    survive an update. On Windows the yes is Skurra's own, and it stays.
+    A grant recorded in the permissions file is good across updates.
+    grant_versions is kept in the file for compatibility but no longer
+    gates access — a user who ticked a folder in the welcome sheet should
+    not have to re-approve it after every version bump.
     """
     state = load_perms()
     key = str(path)
-    if state["folders"].get(key) != "granted":
-        return False
-    if WINDOWS:
-        return True
-    return state["grant_versions"].get(key) == VERSION
+    return state["folders"].get(key) == "granted"
 
 
 def disk_roots():
