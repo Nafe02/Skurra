@@ -104,7 +104,7 @@ jobs:
   mac:
     # macos-14 is in a retirement brownout and the job is cancelled before it
     # starts, which left Update now pointing at a file that was never published.
-    runs-on: macos-latest
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
