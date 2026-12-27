@@ -388,7 +388,7 @@ body { padding-bottom: 92px; }
 .row > *:not(.fill) { position: relative; }
 .row input[type="checkbox"],
 .box summary .boxcheck,
-.rootck {
+.frowck {
   appearance: none; -webkit-appearance: none;
   width: 18px; height: 18px; flex: none;
   border: 1.5px solid var(--rule); border-radius: 4px;
@@ -398,27 +398,27 @@ body { padding-bottom: 92px; }
 }
 .row input[type="checkbox"]:checked,
 .box summary .boxcheck:checked,
-.rootck:checked {
+.frowck:checked {
   background-color: #111827; border-color: #111827;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l3 3 5-6' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
   background-size: 11px;
 }
 .row input[type="checkbox"]:indeterminate,
 .box summary .boxcheck:indeterminate,
-.rootck:indeterminate {
+.frowck:indeterminate {
   background-color: #111827; border-color: #111827;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 2'%3E%3Cpath d='M1 1h8' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   background-size: 10px;
 }
 body.light .row input[type="checkbox"],
 body.light .box summary .boxcheck,
-body.light .rootck { background-color: #fff; border-color: #c5ddd7; }
+body.light .frowck { background-color: #fff; border-color: #c5ddd7; }
 body.light .row input[type="checkbox"]:checked,
 body.light .box summary .boxcheck:checked,
-body.light .rootck:checked,
+body.light .frowck:checked,
 body.light .row input[type="checkbox"]:indeterminate,
 body.light .box summary .boxcheck:indeterminate,
-body.light .rootck:indeterminate { background-color: #374151; border-color: #374151; }
+body.light .frowck:indeterminate { background-color: #374151; border-color: #374151; }
 .who { flex: 1; min-width: 0; }
 .who b { display: block; font-weight: 500; }
 .who em { display: block; font-style: normal; color: var(--dim); font-size: 12px; }
@@ -542,11 +542,7 @@ body.light .view:hover:not(.on) { color: #0a1a14; background: rgba(0,0,0,0.06); 
         display: flex; align-items: center; gap: 8px;
         border: 1px solid var(--rule); background: var(--card); color: var(--ink); }
 .root.on { border-color: var(--patina); box-shadow: inset 0 0 0 1px var(--patina); }
-.rootwrap { position: relative; }
-.rootwrap .root { width: 100%; }
-.rootwrap .rootck { position: absolute; top: 10px; right: 10px; }
-.rootbar { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 2px; }
-#rootsel { font-size: 13px; color: var(--dim); }
+
 .crumbs { display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
           font-size: 13px; color: var(--dim); margin-bottom: 10px; }
 .crumbs button { font: inherit; font-size: 13px; cursor: pointer; border: none; background: none;
@@ -557,7 +553,7 @@ body.light .view:hover:not(.on) { color: #0a1a14; background: rgba(0,0,0,0.06); 
         border: 1px solid var(--rule); }
 .frow .fill { position: absolute; inset: 0 auto 0 0; opacity: .13; }
 .frow > *:not(.fill) { position: relative; }
-.frow input { width: 16px; height: 16px; accent-color: var(--patina); cursor: pointer; flex: none; }
+
 .frow .nm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: default; }
 .frow .nm b { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frow .nm em { flex: none; white-space: nowrap; }
@@ -578,20 +574,13 @@ body.light .view:hover:not(.on) { color: #0a1a14; background: rgba(0,0,0,0.06); 
 .frow .sz i { font-style: normal; color: var(--dim); font-size: 12px; margin-right: 2px; }
 .frow .ag { color: var(--dim); font-size: 12px; width: 78px; text-align: right; white-space: nowrap; }
 .dot2 { width: 9px; height: 9px; border-radius: 3px; flex: none; }
-.sw { position: relative; width: 38px; height: 22px; flex: none; }
-.sw input { position: absolute; opacity: 0; width: 0; height: 0; }
-.sw i {
-  display: block; width: 38px; height: 22px; border-radius: 99px; cursor: pointer;
-  background: #24302c; border: 1px solid #3a454a;
-}
-.sw i::after {
-  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
-  border-radius: 50%; background: #b8d4cc; transition: transform .16s ease;
-}
-.sw input:checked + i { background: #146b48; border-color: #3ee6a2; }
-.sw input:checked + i::after { transform: translateX(16px); background: #3ee6a2; }
+
 .ficon { width: 22px; height: 22px; flex: none; display: block; }
 .thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; flex: none; background: #09101e; display: block; }
+.flistbar { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; margin-bottom: 6px; min-height: 28px; }
+.flistinfo { display: flex; align-items: center; gap: 10px; }
+#flistsel { font-size: 13px; color: var(--dim); }
+#dtrash { font-size: 13px; padding: 4px 10px; }
 .disktools { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .disktools .crumbs { flex: 1; margin: 0; }
 .lay { display: grid; grid-template-columns: 1fr 1fr; position: relative; width: 132px; padding: 3px;
@@ -893,7 +882,6 @@ body.welcoming .update.on {
       <span id="oneclicktext">Clear Caches</span>
     </button>
     <span class="spacer"></span>
-    <button class="quiet" id="trash" disabled>Move to Trash</button>
     <button class="quiet" id="scan">Scan</button>
   </div>
   <p class="note" id="note"></p>
@@ -1095,10 +1083,6 @@ body.welcoming .update.on {
       <h2>Pick a folder</h2>
       <p class="sub">Press Scan to measure Home. Or pick another folder. Search looks through this computer, not just the open folder.</p>
     </div>
-    <div class="rootbar" id="rootbar" hidden>
-      <span id="rootsel"></span>
-      <input type="checkbox" id="rootall" class="rootck">
-    </div>
     <div class="roots" id="roots"></div>
     <div class="diskbody" id="diskbody" hidden>
     <div class="diskside">
@@ -1113,6 +1097,13 @@ body.welcoming .update.on {
         <h4 id="diskname">This folder</h4>
         <p class="disksub" id="disksub"></p>
         <div class="keys" id="keys"></div>
+      </div>
+      <div class="flistbar" id="flistbar" hidden>
+        <div class="flistinfo">
+          <span id="flistsel"></span>
+          <button class="quiet" id="dtrash" type="button" hidden>Move to Trash</button>
+        </div>
+        <input type="checkbox" class="frowck" id="flistall">
       </div>
       <div id="flist"></div>
     </div>
@@ -1309,7 +1300,7 @@ function busy(on, message, label) {
   } else closeStage();
   $("#scan").disabled = on;
   $("#empty").disabled = on;
-  if (on) { $("#trash").disabled = true; $("#pick").disabled = true; }
+  if (on) { $("#pick").disabled = true; const dt = $("#dtrash"); if (dt) dt.disabled = true; }
   else { $("#pick").disabled = false; }
   watch(on);
   if (message && !on) note(message);
@@ -1627,9 +1618,6 @@ function draw() {
 
 function refresh() {
   const t = picked(["app", "idle", "installer"]).length;
-  $("#trash").disabled = !t;
-  const hasApp = picked(["app"]).length > 0;
-  $("#trash").innerHTML = (WIN && hasApp ? "Remove" : "Move to " + T()) + (t ? ` <span class="count">(${t})</span>` : "");
   $("#pick").disabled = !t;
   $("#pick").innerHTML = "Move to " + T();
 
@@ -1870,22 +1858,18 @@ function fileMark(i, color) {
   return `<i class="dot2" style="background:${color}"></i>`;
 }
 
-function switchBox(path, on) {
-  return `<label class="sw"><input type="checkbox" data-path="${esc(path)}" ${on ? "checked" : ""}><i></i></label>`;
-}
-
 function diskRow(i, color, q) {
   const age = i.days === 0 ? "today" : i.days === 1 ? "yesterday" : (i.days || 0) + " days ago";
   const spot = spotlight && normPath(i.path) === normPath(spotlight) ? " spot" : "";
   const w = Math.max(2, Math.round((i.mb || 0) / (diskBiggest || 1) * 100));
   return `<div class="frow ${i.dir ? "isdir" : ""}${spot}">
       <span class="fill" style="width:${w}%;background:${color}"></span>
-      ${switchBox(i.path, dpick.has(i.path))}
       <span class="nm" data-go="${i.dir ? esc(i.path) : ""}">${fileMark(i, color)}
         <b>${mark(i.name, q)}</b>${i.dir ? `<em style="font-style:normal;color:var(--dim);font-size:12px">${i.files || 0} files</em>` : ""}</span>
       <button class="locate" type="button" data-loc="${esc(i.path)}">Open location</button>
       <span class="sz">${i.approx ? "<i>over</i> " : ""}${size(i.mb)}</span>
       <span class="ag">${age}</span>
+      <input type="checkbox" class="frowck" data-path="${esc(i.path)}"${dpick.has(i.path) ? " checked" : ""}>
     </div>`;
 }
 
@@ -2025,6 +2009,7 @@ function drawDisk(data) {
     refreshDisk();
     return;
   }
+  $("#flistbar").hidden = false;
   const colourOf = folderColours(data.items);
   const list = $("#flist");
   list.classList.toggle("grid", diskLay === "grid");
@@ -2106,41 +2091,25 @@ function enterDisk() {
   document.body.classList.add("wide");
   $("#finder").hidden = true;
   $("#pick").hidden = true;
-  $("#rootbar").hidden = true;
+  $("#flistbar").hidden = true;
 }
 
 async function loadRoots() {
   if ($("#roots").dataset.ready === "1") return;
   const roots = await (await fetch("/api/roots")).json();
   $("#roots").innerHTML = roots.map(r =>
-    `<div class="rootwrap">` +
-    `<button class="root" type="button" data-p="${esc(r.path)}">${folderIcon("#3ee6a2")}<span>${esc(r.name)}</span></button>` +
-    `<input type="checkbox" class="rootck" data-path="${esc(r.path)}" data-name="${esc(r.name)}">` +
-    `</div>`).join("");
-  for (const wrap of $("#roots").querySelectorAll(".rootwrap")) {
-    const b = wrap.querySelector(".root");
-    const cb = wrap.querySelector(".rootck");
+    `<button class="root" type="button" data-p="${esc(r.path)}">${folderIcon("#3ee6a2")}<span>${esc(r.name)}</span></button>`
+  ).join("");
+  for (const b of $("#roots").querySelectorAll(".root")) {
     b.onclick = () => {
       spotlight = "";
-      for (const o of $("#roots").querySelectorAll(".rootwrap")) {
-        o.querySelector(".root").classList.toggle("on", o === wrap);
-      }
+      for (const o of $("#roots").querySelectorAll(".root")) o.classList.toggle("on", o === b);
       $("#diskintro").hidden = true;
       $("#diskbody").hidden = false;
       $("#scan").textContent = "Refresh";
       openDir(b.dataset.p);
     };
-    cb.onchange = () => { updateRootBar(); refreshDisk(); };
-    cb.onclick = e => e.stopPropagation();
   }
-  $("#rootbar").hidden = false;
-  updateRootBar();
-  $("#rootall").onclick = () => {
-    const all = [...$("#roots").querySelectorAll(".rootck")];
-    const selectAll = all.filter(c => c.checked).length < all.length;
-    for (const c of all) c.checked = selectAll;
-    updateRootBar(); refreshDisk();
-  };
   $("#roots").dataset.ready = "1";
 }
 
@@ -2228,24 +2197,7 @@ function diskPicked() {
     seen.add(i.path);
     all.push(i);
   }
-  for (const cb of $("#roots").querySelectorAll(".rootck:checked")) {
-    if (!seen.has(cb.dataset.path)) {
-      seen.add(cb.dataset.path);
-      all.push({ path: cb.dataset.path, name: cb.dataset.name || cb.dataset.path.split("/").pop(), mb: 0 });
-    }
-  }
   return all;
-}
-
-function updateRootBar() {
-  const all = [...$("#roots").querySelectorAll(".rootck")];
-  const n = all.filter(c => c.checked).length;
-  const sel = $("#rootsel");
-  if (sel) sel.textContent = n ? `${n} selected` : "";
-  const ra = $("#rootall");
-  if (!ra) return;
-  ra.indeterminate = n > 0 && n < all.length;
-  ra.checked = n > 0 && n === all.length;
 }
 
 function refreshDisk() {
@@ -2262,6 +2214,17 @@ function refreshDisk() {
     : 0;
   note(picked.length ? `${picked.length} selected, ${size(mb)}.`
                      : `Least used is at the top. ${size(folderMb)} in this folder.`);
+  const allCbs = [...$("#flist").querySelectorAll("input[type='checkbox']")];
+  const selCount = allCbs.filter(c => c.checked).length;
+  const flistall = $("#flistall");
+  if (flistall) {
+    flistall.indeterminate = selCount > 0 && selCount < allCbs.length;
+    flistall.checked = allCbs.length > 0 && selCount === allCbs.length;
+  }
+  const flistsel = $("#flistsel");
+  if (flistsel) flistsel.textContent = selCount ? `${selCount} selected` : "";
+  const dt = $("#dtrash");
+  if (dt) { dt.hidden = !selCount; dt.disabled = !selCount; }
 }
 
 async function showDisk() {
@@ -2275,6 +2238,7 @@ async function showDisk() {
   here = null;
   dirRows = [];
   dpick.clear();
+  $("#flistbar").hidden = true;
   note("Press Scan to measure Home, or pick another folder.");
 }
 
@@ -2311,8 +2275,6 @@ for (const b of document.querySelectorAll(".view")) {
     if (view === "disk") showDisk();
     else {
       dpick.clear();
-      for (const cb of $("#roots").querySelectorAll(".rootck:checked")) cb.checked = false;
-      updateRootBar();
       rows.length ? draw() : note("");
     }
   };
@@ -2407,10 +2369,10 @@ function renderHits(host, data, q) {
     const c = i.dir ? "#3ee6a2" : "#8d98a0";
     const go = i.dir ? esc(i.path) : "";
     return `<div class="frow ${i.dir ? "isdir" : ""}">
-      ${switchBox(i.path, dpick.has(i.path))}
       <span class="nm" data-go="${go}">${i.dir ? folderIcon(c) : `<i class="dot2" style="background:${c}"></i>`}
         <b>${mark(i.name, text)}</b><em class="hitwhere">${esc(i.path)}</em></span>
       <button class="locate" type="button" data-loc="${esc(i.path)}">Open location</button>
+      <input type="checkbox" class="frowck" data-path="${esc(i.path)}"${dpick.has(i.path) ? " checked" : ""}>
     </div>`;
   }).join("");
   if (!items.length && blocked.length) {
@@ -2540,10 +2502,24 @@ async function trashClean() {
 
 $("#pick").onclick = async () => { await trashClean(); };
 
-$("#trash").onclick = async () => {
-  if (view === "disk") return trashFiles();
-  await trashClean();
-};
+(function() {
+  const dtrash = $("#dtrash");
+  if (dtrash) {
+    dtrash.textContent = "Move to " + T();
+    dtrash.onclick = () => trashFiles();
+  }
+  $("#flistall").onchange = () => {
+    const on = $("#flistall").checked;
+    for (const cb of $("#flist").querySelectorAll("input[type='checkbox']")) {
+      if (cb.checked !== on) {
+        cb.checked = on;
+        on ? dpick.add(cb.dataset.path) : dpick.delete(cb.dataset.path);
+      }
+    }
+    refreshDisk();
+    updateSun();
+  };
+})();
 
 // Long jobs (clearing, trashing, emptying) are started, then watched. Doing
 // them inside one request is how a clear that worked could still report
