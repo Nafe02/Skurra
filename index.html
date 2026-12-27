@@ -2231,7 +2231,6 @@ async function showDisk() {
   enterDisk();
   $("#scan").disabled = false;
   $("#scan").textContent = "Scan";
-  await loadRoots();
   $("#diskintro").hidden = false;
   $("#diskbody").hidden = true;
   for (const o of $("#roots").children) o.classList.remove("on");
@@ -2240,6 +2239,7 @@ async function showDisk() {
   dpick.clear();
   $("#flistbar").hidden = true;
   note("Press Scan to measure Home, or pick another folder.");
+  await loadRoots();
 }
 
 let sunTotal = 0;
