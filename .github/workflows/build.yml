@@ -102,9 +102,10 @@ jobs:
             dist/Skurra-Windows.zip
 
   mac:
-    # macos-14 is in a retirement brownout and the job is cancelled before it
-    # starts, which left Update now pointing at a file that was never published.
-    runs-on: macos-13
+    # macos-13 (Intel) and macos-latest (arm64 M-series) both have high queue
+    # times. Using macos-14 (arm64 M1) which has better availability than
+    # Intel runners and is not subject to the macos-15 capacity crunch.
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
