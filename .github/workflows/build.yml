@@ -105,15 +105,15 @@ jobs:
     runs-on: [self-hosted, macOS]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Set up Python 3.12 via Homebrew
+        run: |
+          brew install python@3.12 || brew upgrade python@3.12 || true
+          python3.12 -m pip install --upgrade pip
       - name: Install what the build needs
-        run: pip install pywebview pyinstaller certifi
-      - name: Build Skurra.app for Intel and Apple chips
+        run: python3.12 -m pip install pywebview pyinstaller certifi
+      - name: Build Skurra.app
         run: >
-          pyinstaller --noconfirm --windowed --name Skurra
-          --target-arch universal2
+          python3.12 -m PyInstaller --noconfirm --windowed --name Skurra
           --icon icon/Skurra.icns
           --osx-bundle-identifier com.skurra.app
           --add-data "index.html:."
