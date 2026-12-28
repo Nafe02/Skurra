@@ -102,9 +102,7 @@ jobs:
             dist/Skurra-Windows.zip
 
   mac:
-    # macos-14 is not supported; macos-13 (Intel) queues indefinitely.
-    # Using macos-latest (macos-15 arm64) as the only viable option.
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
