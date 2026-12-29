@@ -106,10 +106,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install what the build needs
-        run: /usr/bin/python3 -m pip install --user pywebview pyinstaller certifi
+        run: /usr/local/bin/python3.12 -m pip install --user pywebview pyinstaller certifi
       - name: Build Skurra.app
         run: >
-          /usr/bin/python3 -m PyInstaller --noconfirm --windowed --name Skurra
+          /usr/local/bin/python3.12 -m PyInstaller --noconfirm --windowed --name Skurra
           --icon icon/Skurra.icns
           --osx-bundle-identifier com.skurra.app
           --add-data "index.html:."
